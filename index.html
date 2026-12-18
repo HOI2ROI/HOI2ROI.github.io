@@ -35,8 +35,8 @@
 <nav class="side-nav" aria-label="Page sections">
   <p class="cap">Contents</p>
   <ol>
-    <li><a href="#contributions"><span>01</span>Contributions</a></li>
-    <li><a href="#benchmark"><span>02</span>Benchmark</a></li>
+    <li><a href="#benchmark"><span>01</span>Question</a></li>
+    <li><a href="#contributions"><span>02</span>Contributions</a></li>
     <li><a href="#video"><span>03</span>Video</a></li>
     <li><a href="#problem"><span>04</span>Problem</a></li>
     <li><a href="#method"><span>05</span>Method</a></li>
@@ -163,10 +163,45 @@
     </figure>
   </section>
 
-  <!-- ===================== 01 Contributions ===================== -->
+  <!-- ===================== 01 Research question ===================== -->
+  <section class="sec wrap system" id="benchmark">
+    <header class="sec-head reveal">
+      <span class="kicker">01 · Research question</span>
+      <h2 class="question">Can we reliably execute imperfect, off-the-shelf generated human&ndash;object
+        interactions on a real humanoid in cluttered indoor scenes?</h2>
+      <p class="lede">
+        To answer it, we built <span class="name">HOI2ROI-Bench</span>: floor-to-floor box rearrangement in
+        rooms reconstructed from real scans, with plans from three generators the policy never saw in training.
+      </p>
+    </header>
+
+    <ul class="stats reveal" aria-label="Benchmark statistics">
+      <li class="stat"><b>346</b><span>rearrangement tasks</span></li>
+      <li class="stat"><b>280</b><span>scanned rooms and multi-room houses (ARKitScenes, HM3D)</span></li>
+      <li class="stat"><b>3</b><span>HOI generators: CHOIS, HOIFHLI, InfBaGel</span></li>
+      <li class="stat"><b>20&nbsp;m</b><span>longest trajectory (37&nbsp;s)</span></li>
+    </ul>
+
+    <figure class="reveal">
+      <a class="figure-link" href="./static/images/benchmark.webp" target="_blank" rel="noopener" title="Open full-size figure">
+        <img src="./static/images/benchmark.webp" width="2400" height="644" loading="lazy"
+             alt="(a) A generated HOIFHLI motion in a scanned living room along walk and carry routes; an inset shows the arm clipping a wall. (b) The G1 executing it with HOI2ROI: pickup succeeds, the box ends 0.12 m from the goal, hit rate 10.8%.">
+      </a>
+      <figcaption>
+        <strong>(a)</strong> Even along a collision-free route, the generated motion clips the furniture (red
+        inset). <strong>(b)</strong> <span class="name">HOI2ROI</span> executes it on the G1, avoids the
+        collision and delivers the box 12&nbsp;cm from the goal. Metrics: pickup rate, delivery within 30 and
+        10&nbsp;cm, progress, tracking fidelity, and the share of frames in which a robot link penetrates
+        the scene by more than 1&nbsp;cm (Hit).
+      </figcaption>
+    </figure>
+  </section>
+
+
+  <!-- ===================== 02 Contributions ===================== -->
   <section class="sec wrap" id="contributions">
     <header class="sec-head reveal">
-      <span class="kicker">01 · Contributions</span>
+      <span class="kicker">02 · Contributions</span>
       <h2>Keep the generator frozen. Make the execution robust.</h2>
       <p class="lede">
         Chaining an off-the-shelf HOI generator with a foundation tracker fails: the robot picks up the box in
@@ -203,40 +238,6 @@
       </li>
     </ol>
   </section>
-
-  <!-- ===================== 02 Benchmark ===================== -->
-  <section class="sec wrap system" id="benchmark">
-    <header class="sec-head reveal">
-      <span class="kicker">02 · Benchmark</span>
-      <h2>HOI2ROI-Bench: can a robot execute what the generator made?</h2>
-      <p class="lede">
-        Floor-to-floor box rearrangement in rooms reconstructed from real scans, with plans from three
-        generators the policy never saw in training.
-      </p>
-    </header>
-
-    <ul class="stats reveal" aria-label="Benchmark statistics">
-      <li class="stat"><b>346</b><span>rearrangement tasks</span></li>
-      <li class="stat"><b>280</b><span>scanned rooms and multi-room houses (ARKitScenes, HM3D)</span></li>
-      <li class="stat"><b>3</b><span>HOI generators: CHOIS, HOIFHLI, InfBaGel</span></li>
-      <li class="stat"><b>20&nbsp;m</b><span>longest trajectory (37&nbsp;s)</span></li>
-    </ul>
-
-    <figure class="reveal">
-      <a class="figure-link" href="./static/images/benchmark.webp" target="_blank" rel="noopener" title="Open full-size figure">
-        <img src="./static/images/benchmark.webp" width="2400" height="644" loading="lazy"
-             alt="(a) A generated HOIFHLI motion in a scanned living room along walk and carry routes; an inset shows the arm clipping a wall. (b) The G1 executing it with HOI2ROI: pickup succeeds, the box ends 0.12 m from the goal, hit rate 10.8%.">
-      </a>
-      <figcaption>
-        <strong>(a)</strong> Even along a collision-free route, the generated motion clips the furniture (red
-        inset). <strong>(b)</strong> <span class="name">HOI2ROI</span> executes it on the G1, avoids the
-        collision and delivers the box 12&nbsp;cm from the goal. Metrics: pickup rate, delivery within 30 and
-        10&nbsp;cm, progress, tracking fidelity, and the share of frames in which a robot link penetrates
-        the scene by more than 1&nbsp;cm (Hit).
-      </figcaption>
-    </figure>
-  </section>
-
 
   <!-- ===================== 03 Video ===================== -->
   <section class="sec wrap" id="video">
