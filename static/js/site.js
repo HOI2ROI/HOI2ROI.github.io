@@ -10,6 +10,8 @@
   // ---- Reading progress and contents list (scroll-spy) ----
   var bar = document.getElementById('progress');
   var links = $$('.side-nav a');
+  var nav = document.querySelector('.side-nav');
+  var hero = document.querySelector('.hero');
   var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
 
   function onScroll() {
@@ -21,6 +23,7 @@
       if (s && s.getBoundingClientRect().top < window.innerHeight * 0.35) current = i;
     });
     links.forEach(function (a, i) { a.classList.toggle('on', i === current); });
+    if (nav && hero) nav.classList.toggle('show', hero.getBoundingClientRect().bottom < window.innerHeight * 0.25);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);

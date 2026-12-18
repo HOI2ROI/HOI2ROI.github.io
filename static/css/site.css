@@ -168,8 +168,24 @@ kbd {
 .side-nav a.on { color: var(--ink); border-left-color: var(--violet); }
 .side-nav a.on span { color: var(--violet); }
 
-@media (min-width: 1500px) {
+@media (min-width: 1380px) {
   .side-nav { display: block; }
+}
+
+/* With JavaScript, the list fades in once the hero has scrolled away, so it never overlaps the
+   wide hero column; the active entry follows the section in view. */
+.js .side-nav {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-8px, -50%);
+  transition: opacity 0.3s, transform 0.3s, visibility 0s linear 0.3s;
+}
+
+.js .side-nav.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition: opacity 0.3s, transform 0.3s, visibility 0s;
 }
 
 /* ---------- Hero ---------- */
