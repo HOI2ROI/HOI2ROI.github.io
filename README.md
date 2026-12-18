@@ -4,4 +4,4 @@ Static page, no build step. Open `index.html` or serve the folder (`python3 -m h
 
 - `static/videos/`: web encodes (H.264, faststart) of the clips in `../video/`; posters in `static/images/posters/`.
 - `static/images/`: paper figures as WebP.
-- The page is anonymous while the paper is under review: authors, paper and code links are marked in comments in `index.html`.
+- Authors and affiliations follow the arXiv version (`HOI2ROI/arxiv/main.tex`). The arXiv and Code buttons are disabled until those links exist; see the comments in `index.html`.
