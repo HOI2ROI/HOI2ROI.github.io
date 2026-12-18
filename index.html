@@ -35,11 +35,11 @@
 <nav class="side-nav" aria-label="Page sections">
   <p class="cap">Contents</p>
   <ol>
-    <li><a href="#abstract"><span>01</span>Abstract</a></li>
-    <li><a href="#video"><span>02</span>Video</a></li>
-    <li><a href="#problem"><span>03</span>Problem</a></li>
-    <li><a href="#method"><span>04</span>Method</a></li>
-    <li><a href="#benchmark"><span>05</span>Benchmark</a></li>
+    <li><a href="#contributions"><span>01</span>Contributions</a></li>
+    <li><a href="#benchmark"><span>02</span>Benchmark</a></li>
+    <li><a href="#video"><span>03</span>Video</a></li>
+    <li><a href="#problem"><span>04</span>Problem</a></li>
+    <li><a href="#method"><span>05</span>Method</a></li>
     <li><a href="#results"><span>06</span>Results</a></li>
     <li><a href="#real"><span>07</span>Real robot</a></li>
     <li><a href="#cite"><span>08</span>Cite</a></li>
@@ -123,7 +123,12 @@
                aria-label="Simulation, side by side. SONIC lags the plan and its tracking error grows past one meter; HOI2ROI stays on the plan and picks up the box.">
           <source src="./static/videos/plan_matching.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="hero-clip-dot steer"></span>Online latent steering</figcaption>
+        <figcaption>
+          <span class="hero-clip-k"><span class="hero-clip-dot steer"></span>Online latent steering</span>
+          <strong>Follows the plan</strong>
+          <span class="hero-clip-t">Token shifts pull the robot back onto the generated plan, so it reaches the box on time.</span>
+          <span class="hero-clip-n" title="SONIC vs. HOI2ROI on HOI2ROI-Bench, single rooms">Plan error <b>0.50 → 0.12&nbsp;m</b></span>
+        </figcaption>
       </figure>
       <figure class="hero-clip">
         <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="798"
@@ -131,7 +136,12 @@
                aria-label="Simulation, top-down, side by side. Without avoidance the robot clips the furniture; with online avoidance a sideways push keeps it clear.">
           <source src="./static/videos/avoidance_sim.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="hero-clip-dot avoid"></span>Obstacle avoidance</figcaption>
+        <figcaption>
+          <span class="hero-clip-k"><span class="hero-clip-dot avoid"></span>Latent steering + LiDAR</span>
+          <strong>Online obstacle avoidance</strong>
+          <span class="hero-clip-t">A sideways push steers around furniture the generated plan cuts through.</span>
+          <span class="hero-clip-n" title="SONIC vs. HOI2ROI on HOI2ROI-Bench, single rooms">Scene collisions <b>28.4% → 14.6%</b></span>
+        </figcaption>
       </figure>
     </div>
   </div>
@@ -153,50 +163,85 @@
     </figure>
   </section>
 
-  <!-- ===================== 01 Abstract ===================== -->
-  <section class="sec wrap" id="abstract">
+  <!-- ===================== 01 Contributions ===================== -->
+  <section class="sec wrap" id="contributions">
     <header class="sec-head reveal">
-      <span class="kicker">01 · Abstract</span>
+      <span class="kicker">01 · Contributions</span>
       <h2>Keep the generator frozen. Make the execution robust.</h2>
-    </header>
-    <div class="prose reveal">
       <p class="lede">
-        Teaching humanoids human-like whole-body interactions in everyday rooms is bottlenecked by data.
-        Generative human&ndash;object interaction (HOI) models and foundation motion trackers could lift it:
-        together, they would turn any HOI generator into a zero-shot skill planner. Yet chaining them fails.
+        Chaining an off-the-shelf HOI generator with a foundation tracker fails: the robot picks up the box in
+        0% of trials. <span class="name">HOI2ROI</span> fixes the execution instead of retraining the generator.
       </p>
-      <p>
-        Generated motions contain penetrations and floating objects, and the tracker drifts in pace and
-        position, so the robot closes its hands next to the box and bumps into furniture. Rather than
-        retraining the generator for each robot, we keep it <em>frozen</em> and make the <em>execution</em>
-        robust. <span class="name">HOI2ROI</span> builds on the SONIC tracker with two simple components.
-        <strong>Online latent steering</strong> shifts SONIC's tokens along a calibrated basis to keep pace
-        with the plan and avoid obstacles, without any training. <strong>Flaw-aware augmentation</strong>
-        fine-tunes SONIC on references corrupted the way generators fail, so it recovers the intended
-        interaction rather than copying the flaws; a gate uses this fine-tuned SONIC for interaction and the
-        original one for walking.
-      </p>
-      <p>
-        To evaluate this setting, we introduce <span class="name">HOI2ROI-Bench</span>: 346 tasks from three
-        HOI generators in rooms reconstructed from real scans. Trained only on OMOMO pick-and-place,
-        <span class="name">HOI2ROI</span> raises the pickup success rate from 0% to 88.7% in single rooms and
-        87.1% in multi-room houses, generalizes to unseen generators and rooms, and reaches 88.3% on a real
-        Unitree&nbsp;G1.
-      </p>
-    </div>
+    </header>
 
-    <ul class="stats reveal" aria-label="Headline numbers">
-      <li class="stat"><b>0% <i>&rarr;</i> 88.7%</b><span>pickup success on HOI2ROI-Bench, single rooms</span></li>
-      <li class="stat"><b>87.1%</b><span>pickup success in multi-room houses</span></li>
-      <li class="stat"><b>88.3%</b><span>pickup success over 60 trials on a real G1</span></li>
-      <li class="stat"><b>0</b><span>changes to the HOI generator</span></li>
-    </ul>
+    <ol class="contribs">
+      <li class="card contrib reveal">
+        <span class="contrib-num">01</span>
+        <h3>Why generated HOI fails on a robot</h3>
+        <p>The first study of executing off-the-shelf HOI generators on a real humanoid in indoor scenes. It
+          separates <em>generation-side</em> physical artifacts from <em>tracker-side</em> drift in pace and position.</p>
+      </li>
+      <li class="card contrib reveal">
+        <span class="contrib-num">02</span>
+        <h3><span class="name">HOI2ROI</span>, a generator-agnostic executor</h3>
+        <p><strong>Online latent steering</strong> (no training) keeps the robot on the plan and clear of
+          obstacles; <strong>flaw-aware fine-tuning</strong> recovers the intended grasp; a <strong>gate</strong>
+          keeps the original SONIC for walking.</p>
+        <p class="contrib-n">Pickup <b>0% → 88.7%</b></p>
+      </li>
+      <li class="card contrib reveal">
+        <span class="contrib-num">03</span>
+        <h3><span class="name">HOI2ROI-Bench</span></h3>
+        <p>346 generated rearrangement tasks in 280 real-scan rooms and houses, from three HOI generators, for
+          measuring whether a robot can physically execute what a generator made.</p>
+      </li>
+      <li class="card contrib reveal">
+        <span class="contrib-num">04</span>
+        <h3>Real-world deployment</h3>
+        <p>On a physical Unitree&nbsp;G1 with onboard LiDAR only, in two reconstructed indoor scenes.</p>
+        <p class="contrib-n">Pickup <b>88.3%</b> over 60 trials (SONIC: 0%)</p>
+      </li>
+    </ol>
   </section>
 
-  <!-- ===================== 02 Video ===================== -->
+  <!-- ===================== 02 Benchmark ===================== -->
+  <section class="sec wrap system" id="benchmark">
+    <header class="sec-head reveal">
+      <span class="kicker">02 · Benchmark</span>
+      <h2>HOI2ROI-Bench: can a robot execute what the generator made?</h2>
+      <p class="lede">
+        Floor-to-floor box rearrangement in rooms reconstructed from real scans, with plans from three
+        generators the policy never saw in training.
+      </p>
+    </header>
+
+    <ul class="stats reveal" aria-label="Benchmark statistics">
+      <li class="stat"><b>346</b><span>rearrangement tasks</span></li>
+      <li class="stat"><b>280</b><span>scanned rooms and multi-room houses (ARKitScenes, HM3D)</span></li>
+      <li class="stat"><b>3</b><span>HOI generators: CHOIS, HOIFHLI, InfBaGel</span></li>
+      <li class="stat"><b>20&nbsp;m</b><span>longest trajectory (37&nbsp;s)</span></li>
+    </ul>
+
+    <figure class="reveal">
+      <a class="figure-link" href="./static/images/benchmark.webp" target="_blank" rel="noopener" title="Open full-size figure">
+        <img src="./static/images/benchmark.webp" width="2400" height="644" loading="lazy"
+             alt="(a) A generated HOIFHLI motion in a scanned living room along walk and carry routes; an inset shows the arm clipping a wall. (b) The G1 executing it with HOI2ROI: pickup succeeds, the box ends 0.12 m from the goal, hit rate 10.8%.">
+      </a>
+      <figcaption>
+        <strong>(a)</strong> Even along a collision-free route, the generated motion clips the furniture (red
+        inset). <strong>(b)</strong> <span class="name">HOI2ROI</span> executes it on the G1, avoids the
+        collision and delivers the box 12&nbsp;cm from the goal. Metrics: pickup rate, delivery within 30 and
+        10&nbsp;cm, progress, tracking fidelity, and the share of frames in which a robot link penetrates
+        the scene by more than 1&nbsp;cm (Hit).
+      </figcaption>
+    </figure>
+  </section>
+
+
+  <!-- ===================== 03 Video ===================== -->
   <section class="sec wrap" id="video">
     <header class="sec-head reveal">
-      <span class="kicker">02 · Video</span>
+      <span class="kicker">03 · Video</span>
       <h2>HOI2ROI in three minutes.</h2>
     </header>
     <figure class="card media-card reveal">
@@ -209,10 +254,10 @@
     </figure>
   </section>
 
-  <!-- ===================== 03 Problem ===================== -->
+  <!-- ===================== 04 Problem ===================== -->
   <section class="sec wrap" id="problem">
     <header class="sec-head reveal">
-      <span class="kicker">03 · Problem</span>
+      <span class="kicker">04 · Problem</span>
       <h2>Why chaining a generator and a tracker fails.</h2>
       <p class="lede">
         Naively feeding a generated motion to SONIC picks up the box in <strong>0%</strong> of trials, in
@@ -262,10 +307,10 @@
     </figure>
   </section>
 
-  <!-- ===================== 04 Method ===================== -->
+  <!-- ===================== 05 Method ===================== -->
   <section class="sec wrap system" id="method">
     <header class="sec-head reveal">
-      <span class="kicker">04 · Method</span>
+      <span class="kicker">05 · Method</span>
       <h2>Steer the tracker, and teach it to ignore the flaws.</h2>
       <p class="lede">
         A planner computes a collision-free route, a frozen HOI generator synthesizes the human&ndash;object
@@ -342,39 +387,6 @@
     </div>
   </section>
 
-  <!-- ===================== 05 Benchmark ===================== -->
-  <section class="sec wrap system" id="benchmark">
-    <header class="sec-head reveal">
-      <span class="kicker">05 · Benchmark</span>
-      <h2>HOI2ROI-Bench: can a robot execute what the generator made?</h2>
-      <p class="lede">
-        Floor-to-floor box rearrangement in rooms reconstructed from real scans, with plans from three
-        generators the policy never saw in training.
-      </p>
-    </header>
-
-    <ul class="stats reveal" aria-label="Benchmark statistics">
-      <li class="stat"><b>346</b><span>rearrangement tasks</span></li>
-      <li class="stat"><b>280</b><span>scanned rooms and multi-room houses (ARKitScenes, HM3D)</span></li>
-      <li class="stat"><b>3</b><span>HOI generators: CHOIS, HOIFHLI, InfBaGel</span></li>
-      <li class="stat"><b>20&nbsp;m</b><span>longest trajectory (37&nbsp;s)</span></li>
-    </ul>
-
-    <figure class="reveal">
-      <a class="figure-link" href="./static/images/benchmark.webp" target="_blank" rel="noopener" title="Open full-size figure">
-        <img src="./static/images/benchmark.webp" width="2400" height="644" loading="lazy"
-             alt="(a) A generated HOIFHLI motion in a scanned living room along walk and carry routes; an inset shows the arm clipping a wall. (b) The G1 executing it with HOI2ROI: pickup succeeds, the box ends 0.12 m from the goal, hit rate 10.8%.">
-      </a>
-      <figcaption>
-        <strong>(a)</strong> Even along a collision-free route, the generated motion clips the furniture (red
-        inset). <strong>(b)</strong> <span class="name">HOI2ROI</span> executes it on the G1, avoids the
-        collision and delivers the box 12&nbsp;cm from the goal. Metrics: pickup rate, delivery within 30 and
-        10&nbsp;cm, progress, tracking fidelity, and the share of frames in which a robot link penetrates
-        the scene by more than 1&nbsp;cm (Hit).
-      </figcaption>
-    </figure>
-  </section>
-
   <!-- ===================== 06 Results ===================== -->
   <section class="sec wrap" id="results">
     <header class="sec-head reveal">
@@ -426,39 +438,10 @@
         </div>
       </div>
 
-      <div class="table-scroll" role="region" aria-label="Full results table, scrolls sideways on small screens" tabindex="0">
-        <table class="res">
-          <caption class="sr-only">Results on HOI2ROI-Bench, single rooms and multi-room houses</caption>
-          <thead>
-            <tr>
-              <th scope="col" rowspan="2" class="corner">Method</th>
-              <th scope="colgroup" colspan="6">Single rooms</th>
-              <th scope="colgroup" colspan="6">Multi-room houses</th>
-            </tr>
-            <tr>
-              <th scope="col">Pick.&uarr;</th><th scope="col">&le;30&nbsp;cm&uarr;</th><th scope="col">&le;10&nbsp;cm&uarr;</th><th scope="col">Prog.&uarr;</th><th scope="col">Fid.&darr;</th><th scope="col">Hit&darr;</th>
-              <th scope="col" class="gs">Pick.&uarr;</th><th scope="col">&le;30&nbsp;cm&uarr;</th><th scope="col">&le;10&nbsp;cm&uarr;</th><th scope="col">Prog.&uarr;</th><th scope="col">Fid.&darr;</th><th scope="col">Hit&darr;</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="ref"><th scope="row">Generated plan</th><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.00</td><td>13.4</td><td class="gs">&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.00</td><td>5.1</td></tr>
-            <tr><th scope="row">SONIC</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.50</td><td>28.4</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.70</td><td>28.7</td></tr>
-            <tr><th scope="row">GRAIL<sup class="plain">&Dagger;</sup></th><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.50</td><td>31.1</td><td class="gs">&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.80</td><td>35.4</td></tr>
-            <tr><th scope="row">OmniRetarget</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>2.00</td><td>40.2</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.84</td><td>35.3</td></tr>
-            <tr><th scope="row">ResMimic</th><td>0.1</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1.79</td><td>40.5</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>5.31</td><td>50.5</td></tr>
-            <tr><th scope="row">ULTRA</th><td>7.4</td><td>0.0</td><td>0.0</td><td>1.6</td><td>0.93</td><td>39.8</td><td class="gs">11.2</td><td>0.0</td><td>0.0</td><td>1.5</td><td>1.78</td><td>24.3</td></tr>
-            <tr><th scope="row">OmniContact</th><td>49.7</td><td>12.6</td><td>4.3</td><td>23.3</td><td>0.53</td><td>27.3</td><td class="gs">42.1</td><td>3.7</td><td>1.2</td><td>13.3</td><td>1.81</td><td>26.4</td></tr>
-            <tr><th scope="row">SceneBot</th><td>8.8</td><td>4.8</td><td>1.3</td><td>6.9</td><td>0.74</td><td>33.1</td><td class="gs">18.8</td><td>12.1</td><td>6.2</td><td>14.6</td><td>1.43</td><td>25.1</td></tr>
-            <tr class="ours"><th scope="row">HOI2ROI (ours)</th><td>88.7</td><td>81.5</td><td>41.2</td><td>83.5</td><td>0.12</td><td>14.6</td><td class="gs">87.1</td><td>69.6</td><td>34.2</td><td>77.2</td><td>0.18</td><td>6.0</td></tr>
-          </tbody>
-        </table>
-      </div>
       <figcaption>
-        <strong>Table 1. Results on HOI2ROI-Bench.</strong> Pick.: pickup rate; &le;30&nbsp;cm / &le;10&nbsp;cm:
-        box delivered within the threshold of the goal; Prog.: normalized delivery progress; Fid.: distance
-        between the robot and the planned pelvis (m); Hit: share of frames with a robot link more than
-        1&nbsp;cm inside the scene. All but Fid. in %. <sup class="plain">&Dagger;</sup>GRAIL's released policy
-        drives three-finger hands, so only tracking metrics are reported.
+        <strong>Results on HOI2ROI-Bench.</strong> Pickup: share of episodes in which the robot lifts the box;
+        Hit: share of frames in which a robot link is more than 1&nbsp;cm inside the scanned scene. Delivery
+        accuracy, progress and tracking metrics for all methods are in Table&nbsp;1 of the paper.
       </figcaption>
     </figure>
 
