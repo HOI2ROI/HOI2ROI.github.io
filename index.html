@@ -118,15 +118,15 @@
     <!-- The two test-time steering behaviours, in simulation: plan matching and obstacle avoidance. -->
     <div class="hero-art">
       <figure class="hero-clip">
-        <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="1280"
-               poster="./static/images/posters/plan_matching.jpg"
+        <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="1080"
+               poster="./static/images/posters/plan_matching_hero.jpg"
                aria-label="Simulation, side by side. SONIC lags the plan and its tracking error grows past one meter; HOI2ROI stays on the plan and picks up the box.">
-          <source src="./static/videos/plan_matching.mp4" type="video/mp4">
+          <source src="./static/videos/plan_matching_hero.mp4" type="video/mp4">
         </video>
         <figcaption>
           <span class="hero-clip-k"><span class="hero-clip-dot steer"></span>Online latent steering</span>
           <strong>Follows the plan</strong>
-          <span class="hero-clip-t">Token shifts pull the robot back onto the generated plan, so it reaches the box on time.</span>
+          <span class="hero-clip-t">Token shifts keep the robot in pace with the generated plan.</span>
           <span class="hero-clip-n" title="SONIC vs. HOI2ROI on HOI2ROI-Bench, single rooms">Plan error <b>0.50 → 0.12&nbsp;m</b></span>
         </figcaption>
       </figure>
@@ -139,7 +139,7 @@
         <figcaption>
           <span class="hero-clip-k"><span class="hero-clip-dot avoid"></span>Latent steering + LiDAR</span>
           <strong>Online obstacle avoidance</strong>
-          <span class="hero-clip-t">A sideways push steers around furniture the generated plan cuts through.</span>
+          <span class="hero-clip-t">Sideways pushes steer around furniture the plan cuts through.</span>
           <span class="hero-clip-n" title="SONIC vs. HOI2ROI on HOI2ROI-Bench, single rooms">Scene collisions <b>28.4% → 14.6%</b></span>
         </figcaption>
       </figure>

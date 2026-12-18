@@ -168,7 +168,7 @@ kbd {
 .side-nav a.on { color: var(--ink); border-left-color: var(--violet); }
 .side-nav a.on span { color: var(--violet); }
 
-@media (min-width: 1380px) {
+@media (min-width: 1500px) {
   .side-nav { display: block; }
 }
 
@@ -607,10 +607,15 @@ dialog.lightbox img { width: 100%; height: auto; max-height: calc(94vh - 20px); 
 
 /* ---------- Hero art: two steering clips ---------- */
 
-.hero-art { position: relative; display: grid; gap: 14px; }
+.hero-art { position: relative; display: grid; gap: 12px; }
+
+/* On wide screens the clips run from the title down to the buttons. */
+@media (min-width: 980px) {
+  .hero-art { align-self: end; }
+}
 
 .hero-clip {
-  padding: 8px 8px 10px;
+  padding: 6px 6px 8px;
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -633,7 +638,7 @@ dialog.lightbox img { width: 100%; height: auto; max-height: calc(94vh - 20px); 
     "t t";
   align-items: center;
   column-gap: 12px;
-  padding: 10px 8px 2px;
+  padding: 6px 6px 0;
 }
 
 .hero-clip-k {
@@ -651,13 +656,13 @@ dialog.lightbox img { width: 100%; height: auto; max-height: calc(94vh - 20px); 
   grid-area: h;
   margin-top: 2px;
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
-.hero-clip-t { grid-area: t; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.hero-clip-t { grid-area: t; margin-top: 1px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 
 .hero-clip-n {
   grid-area: n;
