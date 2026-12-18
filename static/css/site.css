@@ -1034,3 +1034,6 @@ sup.plain { color: inherit; font-weight: 500; }
   font-size: clamp(28px, 3.8vw, 40px);
   line-height: 1.18;
 }
+
+/* Smaller figures, centred with their caption. */
+.plain-fig.narrow { max-width: 680px; margin-left: auto; margin-right: auto; }
