@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HOI2ROI: Toward Reliable Indoor Humanoid Loco-Manipulation from Generated Human-Object Interaction</title>
+  <meta name="description"
+        content="HOI2ROI executes motions from off-the-shelf human-object interaction generators on a real Unitree G1 humanoid, using online latent steering and flaw-aware fine-tuning of the SONIC tracker.">
+  <meta name="keywords" content="HOI2ROI, humanoid, loco-manipulation, human-object interaction, HOI generation, motion tracking, SONIC, Unitree G1, latent steering">
+  <meta name="theme-color" content="#fbfaf7">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HOI2ROI: Toward Reliable Indoor Humanoid Loco-Manipulation from Generated Human-Object Interaction">
+  <meta property="og:description"
+        content="A frozen HOI generator plans the motion; HOI2ROI makes a real humanoid execute it. Pickup success rises from 0% to 88.7% on HOI2ROI-Bench and reaches 88.3% on a real Unitree G1.">
+  <meta property="og:url" content="https://hoi2roi.github.io/">
+  <meta property="og:image" content="https://hoi2roi.github.io/static/images/teaser.webp">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+  <link rel="stylesheet" href="./static/css/site.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script>document.documentElement.classList.add('js');</script>
+  <script defer src="./static/js/site.js"></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
+
+<nav class="side-nav" aria-label="Page sections">
+  <p class="cap">Contents</p>
+  <ol>
+    <li><a href="#abstract"><span>01</span>Abstract</a></li>
+    <li><a href="#video"><span>02</span>Video</a></li>
+    <li><a href="#problem"><span>03</span>Problem</a></li>
+    <li><a href="#method"><span>04</span>Method</a></li>
+    <li><a href="#benchmark"><span>05</span>Benchmark</a></li>
+    <li><a href="#results"><span>06</span>Results</a></li>
+    <li><a href="#real"><span>07</span>Real robot</a></li>
+    <li><a href="#cite"><span>08</span>Cite</a></li>
+  </ol>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <ul class="chips" aria-label="Topics">
+        <li class="chip hot">Humanoid</li>
+        <li class="chip">Generated HOI</li>
+        <li class="chip">Loco-manipulation</li>
+        <li class="chip">Real Unitree G1</li>
+      </ul>
+
+      <h1><span class="grad">HOI</span>2<span class="grad">ROI</span></h1>
+      <p class="sub">Toward Reliable Indoor Humanoid Loco-Manipulation from Generated Human&ndash;Object Interaction</p>
+
+      <!-- Authors. The paper is under double-blind review, so the page is anonymous for now.
+           When it can be de-anonymized, replace the line below with, e.g.:
+           <p class="authors">
+             <span class="a">First Author<sup>1</sup>,</span>
+             <span class="a">Second Author<sup>2</sup></span>
+           </p>
+           <p class="affils">
+             <span><sup>1</sup>Institution 1</span>
+             <span><sup>2</sup>Institution 2</span>
+           </p> -->
+      <p class="authors">Anonymous Authors</p>
+      <p class="status">Paper under review</p>
+
+      <div class="links">
+        <a class="btn" href="#video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z"/></svg>
+          <span>Video</span>
+        </a>
+        <!-- Paper: not public yet. When it is, add href="..." target="_blank" rel="noopener"
+             and remove aria-disabled and the "soon" tag. -->
+        <a class="btn ghost" role="link" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+          <span>Paper</span><span class="soon">(soon)</span>
+        </a>
+        <!-- Code: not public yet. -->
+        <a class="btn ghost" role="link" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>Code</span><span class="soon">(soon)</span>
+        </a>
+        <a class="btn ghost" href="#cite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/></svg>
+          <span>BibTeX</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- The task, drawn top-down as in the paper's figures: the robot walks the planned route (orange)
+         to the box, then carries it (green) to the goal; a purple push steers it around an obstacle. -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 360" role="presentation" focusable="false">
+        <defs>
+          <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill="#d9d4c8"/>
+          </pattern>
+          <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#5b4bf5"/>
+          </marker>
+        </defs>
+
+        <g class="art-shadow">
+          <rect class="art-room" x="10" y="14" width="500" height="312" rx="18"/>
+        </g>
+        <rect x="10" y="14" width="500" height="312" rx="18" fill="url(#dots)"/>
+
+        <!-- furniture -->
+        <rect class="art-obst" x="36" y="40" width="120" height="52" rx="8"/>
+        <rect class="art-obst" x="300" y="150" width="92" height="64" rx="8"/>
+        <rect class="art-obst" x="420" y="250" width="70" height="56" rx="8"/>
+        <text class="art-tag" x="46" y="70">table</text>
+        <text class="art-tag" x="312" y="187">sofa</text>
+
+        <!-- planned routes -->
+        <path class="art-route-base art-walk" d="M62 290 C120 290 140 220 210 214"/>
+        <path class="art-route-flow art-walk" d="M62 290 C120 290 140 220 210 214"/>
+        <path class="art-route-base art-carry" d="M226 206 C290 196 330 130 360 110 S430 74 456 66"/>
+        <path class="art-route-flow art-carry" d="M226 206 C290 196 330 130 360 110 S430 74 456 66"/>
+
+        <!-- start, box, goal -->
+        <circle class="art-start" cx="56" cy="290" r="8"/>
+        <text class="art-label" x="40" y="316">start</text>
+        <rect class="art-box" x="207" y="196" width="22" height="22" rx="3"/>
+        <text class="art-label" x="194" y="242">box</text>
+        <rect class="art-goal" x="440" y="48" width="34" height="34" rx="5"/>
+        <text class="art-label art-label-goal" x="436" y="102">goal</text>
+
+        <!-- steering push away from the sofa -->
+        <g class="art-steer">
+          <line x1="332" y1="128" x2="308" y2="106" stroke="#5b4bf5" stroke-width="3" stroke-linecap="round" marker-end="url(#arr)"/>
+          <text class="art-steer-label" x="198" y="96">latent steer &#916;z</text>
+        </g>
+
+        <!-- robot following the plan -->
+        <g class="art-robot">
+          <circle r="11" class="art-robot-halo"/>
+          <circle r="6.5" class="art-robot-dot"/>
+          <animateMotion dur="9s" repeatCount="indefinite" rotate="0"
+                         path="M62 290 C120 290 140 220 210 214 L226 206 C290 196 330 130 360 110 S430 74 456 66"
+                         keyPoints="0;0.42;0.46;1;1" keyTimes="0;0.4;0.5;0.9;1" calcMode="linear"/>
+        </g>
+
+        <!-- legend -->
+        <g class="art-legend">
+          <rect x="170" y="268" width="104" height="48" rx="8"/>
+          <line x1="182" y1="284" x2="202" y2="284" class="art-walk" stroke-width="3" stroke-linecap="round"/>
+          <text x="210" y="288">walk</text>
+          <line x1="182" y1="302" x2="202" y2="302" class="art-carry" stroke-width="3" stroke-linecap="round"/>
+          <text x="210" y="306">carry</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="wrap teaser reveal" aria-label="Teaser video">
+    <figure class="card media-card">
+      <video class="autoplay" muted loop playsinline controls preload="metadata"
+             width="1920" height="1080" poster="./static/images/posters/teaser.jpg"
+             aria-label="Four real runs of the Unitree G1: in each, the robot walks to a box on the floor, lifts it, and carries it to a goal marker in a lab room.">
+        <source src="./static/videos/teaser.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        A frozen, off-the-shelf HOI generator plans the motion; <span class="name">HOI2ROI</span>
+        makes a real Unitree&nbsp;G1 execute it, using only onboard LiDAR.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== 01 Abstract ===================== -->
+  <section class="sec wrap" id="abstract">
+    <header class="sec-head reveal">
+      <span class="kicker">01 · Abstract</span>
+      <h2>Keep the generator frozen. Make the execution robust.</h2>
+    </header>
+    <div class="prose reveal">
+      <p class="lede">
+        Teaching humanoids human-like whole-body interactions in everyday rooms is bottlenecked by data.
+        Generative human&ndash;object interaction (HOI) models and foundation motion trackers could lift it:
+        together, they would turn any HOI generator into a zero-shot skill planner. Yet chaining them fails.
+      </p>
+      <p>
+        Generated motions contain penetrations and floating objects, and the tracker drifts in pace and
+        position, so the robot closes its hands next to the box and bumps into furniture. Rather than
+        retraining the generator for each robot, we keep it <em>frozen</em> and make the <em>execution</em>
+        robust. <span class="name">HOI2ROI</span> builds on the SONIC tracker with two simple components.
+        <strong>Online latent steering</strong> shifts SONIC's tokens along a calibrated basis to keep pace
+        with the plan and avoid obstacles, without any training. <strong>Flaw-aware augmentation</strong>
+        fine-tunes SONIC on references corrupted the way generators fail, so it recovers the intended
+        interaction rather than copying the flaws; a gate uses this fine-tuned SONIC for interaction and the
+        original one for walking.
+      </p>
+      <p>
+        To evaluate this setting, we introduce <span class="name">HOI2ROI-Bench</span>: 346 tasks from three
+        HOI generators in rooms reconstructed from real scans. Trained only on OMOMO pick-and-place,
+        <span class="name">HOI2ROI</span> raises the pickup success rate from 0% to 88.7% in single rooms and
+        87.1% in multi-room houses, generalizes to unseen generators and rooms, and reaches 88.3% on a real
+        Unitree&nbsp;G1.
+      </p>
+    </div>
+
+    <ul class="stats reveal" aria-label="Headline numbers">
+      <li class="stat"><b>0% <i>&rarr;</i> 88.7%</b><span>pickup success on HOI2ROI-Bench, single rooms</span></li>
+      <li class="stat"><b>87.1%</b><span>pickup success in multi-room houses</span></li>
+      <li class="stat"><b>88.3%</b><span>pickup success over 60 trials on a real G1</span></li>
+      <li class="stat"><b>0</b><span>changes to the HOI generator</span></li>
+    </ul>
+  </section>
+
+  <!-- ===================== 02 Video ===================== -->
+  <section class="sec wrap" id="video">
+    <header class="sec-head reveal">
+      <span class="kicker">02 · Video</span>
+      <h2>HOI2ROI in three minutes.</h2>
+    </header>
+    <figure class="card media-card reveal">
+      <video controls playsinline preload="metadata" width="1920" height="1080"
+             poster="./static/images/posters/supp_video.jpg"
+             aria-label="Narrated supplementary video: the problem, the method, simulation results, and real-robot runs.">
+        <source src="./static/videos/supp_video.mp4" type="video/mp4">
+      </video>
+      <figcaption>Narrated overview: the problem, the method, results on HOI2ROI-Bench, and real-robot runs. With sound.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== 03 Problem ===================== -->
+  <section class="sec wrap" id="problem">
+    <header class="sec-head reveal">
+      <span class="kicker">03 · Problem</span>
+      <h2>Why chaining a generator and a tracker fails.</h2>
+      <p class="lede">
+        Naively feeding a generated motion to SONIC picks up the box in <strong>0%</strong> of trials, in
+        simulation and on the real robot. The errors come from two places.
+      </p>
+    </header>
+
+    <div class="duo">
+      <article class="card cause reveal">
+        <span class="cause-tag walk">Generation side</span>
+        <h3>Physical artifacts</h3>
+        <p>
+          HOI generators are judged on how plausible a virtual human looks, not on contact physics. Their
+          outputs put hands inside the box, knees through it, and boxes in mid-air. A tracker that copies
+          them faithfully also fails faithfully.
+        </p>
+      </article>
+      <article class="card cause reveal">
+        <span class="cause-tag steer">Tracker side</span>
+        <h3>Execution drift</h3>
+        <p>
+          Even a valid reference drifts in execution: the embodiment gap makes the robot lag behind or lead
+          the plan and slide sideways, so it closes its hands centimeters from the box or clips furniture
+          that the plan passes closely.
+        </p>
+      </article>
+    </div>
+
+    <figure class="plain-fig reveal">
+      <a class="figure-link" href="./static/images/artifacts.webp" target="_blank" rel="noopener" title="Open full-size figure">
+        <img src="./static/images/artifacts.webp" width="2086" height="942" loading="lazy"
+             alt="Three generated HOIFHLI frames: (a) a hand 12.5 cm inside the box, (b) a knee 7.4 cm inside the box while kneeling, (c) the box lifted 25 cm while the hands are 5 cm away from it.">
+      </a>
+      <figcaption>
+        <strong>Physical artifacts in generated HOI.</strong> Worst clip per artifact among the HOIFHLI clips of
+        HOI2ROI-Bench: (a) a hand inside the box, (b) a knee inside the box, (c) a floating box.
+      </figcaption>
+    </figure>
+
+    <figure class="card media-card reveal">
+      <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="1080"
+             poster="./static/images/posters/sonic_fail.jpg"
+             aria-label="Two real trials of SONIC alone. Left: the generated plan in the scanned room. Right: the real G1 reaches the box late, then misses the grasp or knocks the box over and walks off empty-handed.">
+        <source src="./static/videos/sonic_fail.mp4" type="video/mp4">
+      </video>
+      <figcaption>SONIC alone on the real G1, on the same generated plans: it lags the plan, then misses the grasp or knocks the box over.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== 04 Method ===================== -->
+  <section class="sec wrap system" id="method">
+    <header class="sec-head reveal">
+      <span class="kicker">04 · Method</span>
+      <h2>Steer the tracker, and teach it to ignore the flaws.</h2>
+      <p class="lede">
+        A planner computes a collision-free route, a frozen HOI generator synthesizes the human&ndash;object
+        motion along it, and the motion is retargeted to the G1 as the robot's plan. Three parts make the
+        plan executable.
+      </p>
+    </header>
+
+    <figure class="reveal">
+      <a class="figure-link" href="./static/images/architecture.webp" target="_blank" rel="noopener" title="Open full-size diagram">
+        <img src="./static/images/architecture.webp" width="2073" height="879" loading="lazy"
+             alt="HOI2ROI overview. Top: generated motion, then a tracking controller in which a gate keeps the released SONIC in control for walking and switches to a fine-tuned SONIC with an object branch near the box, while latent steering adds a token shift from plan and avoidance errors, then the G1 rollout. Bottom left: random latent pushes and a linear fit give the steering basis A. Bottom right: OMOMO mocap is retargeted to the G1, its plans are corrupted, and SONIC is fine-tuned with PPO.">
+      </a>
+      <figcaption>
+        <strong>Top:</strong> a gate keeps the released SONIC in control for walking and hands over to the
+        fine-tuned SONIC, which also sees the object, once the robot is within 0.55&nbsp;m of the box. At
+        every step, online latent steering (purple) blends the plan error with an obstacle-avoidance
+        direction and shifts the token by &Delta;z = v<sup class="plain">&#8868;</sup>A.
+        <strong>Bottom left:</strong> the steering basis A is fit offline from random pushes on the token.
+        <strong>Bottom right:</strong> flaw-aware fine-tuning on corrupted OMOMO plans.
+      </figcaption>
+    </figure>
+
+    <div class="bento">
+      <article class="card feature reveal">
+        <video class="feature-media" muted loop playsinline controls preload="metadata" width="1920" height="1280"
+               poster="./static/images/posters/plan_matching.jpg"
+               aria-label="Simulation, side by side. SONIC lags the plan and its tracking error grows past one meter; HOI2ROI stays on the plan with an error below 0.3 m and picks up the box.">
+          <source src="./static/videos/plan_matching.mp4" type="video/mp4">
+        </video>
+        <div class="feature-body">
+          <span class="feature-num">01 · no training</span>
+          <h3>Online latent steering</h3>
+          <p>
+            A linear map from SONIC's 64-D token to pelvis motion, fit offline by ridge regression, lets us
+            push the robot forward, back, or sideways at 50&nbsp;Hz. Steering toward the planned pelvis keeps
+            the robot in pace with the plan.
+          </p>
+        </div>
+      </article>
+
+      <article class="card feature reveal">
+        <video class="feature-media" muted loop playsinline controls preload="metadata" width="1920" height="798"
+               poster="./static/images/posters/avoidance_sim.jpg"
+               aria-label="Simulation, top-down, side by side. Without avoidance the robot clips the furniture and its hit rate rises; with online avoidance a lateral push keeps it clear.">
+          <source src="./static/videos/avoidance_sim.mp4" type="video/mp4">
+        </video>
+        <div class="feature-body">
+          <span class="feature-num">02 · no training</span>
+          <h3>Obstacle avoidance</h3>
+          <p>
+            When a frontal cone in a 2-D distance field (or the LiDAR scan) shows an obstacle ahead, the same
+            basis adds a sideways push toward the clearer side, without speeding up toward the obstacle.
+          </p>
+        </div>
+      </article>
+
+      <article class="card feature wide reveal">
+        <a class="figure-link feature-img" href="./static/images/augmentation.webp" target="_blank" rel="noopener" title="Open full-size figure">
+          <img src="./static/images/augmentation.webp" width="2400" height="1556" loading="lazy"
+               alt="Three rows of simulation frames of the fine-tuned policy. Corrupted references in red or orange: a box position offset, hands off the box faces, and a hand on the top edge. The robot still places its palms on the box faces and lifts it.">
+        </a>
+        <div class="feature-body">
+          <span class="feature-num">03 · fine-tuning</span>
+          <h3>Flaw-aware augmentation</h3>
+          <p>
+            We fine-tune SONIC with PPO on clean OMOMO pick-and-place clips whose references are corrupted the
+            way generators fail: the box is displaced and rescaled, and the wrists are pushed up to 8&nbsp;cm
+            into or away from it. The reward is computed on the clean clip, so copying the flaw does not pay
+            off. Above: corrupted references (red, orange) and the robot recovering the intended grasp.
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== 05 Benchmark ===================== -->
+  <section class="sec wrap system" id="benchmark">
+    <header class="sec-head reveal">
+      <span class="kicker">05 · Benchmark</span>
+      <h2>HOI2ROI-Bench: can a robot execute what the generator made?</h2>
+      <p class="lede">
+        Floor-to-floor box rearrangement in rooms reconstructed from real scans, with plans from three
+        generators the policy never saw in training.
+      </p>
+    </header>
+
+    <ul class="stats reveal" aria-label="Benchmark statistics">
+      <li class="stat"><b>346</b><span>rearrangement tasks</span></li>
+      <li class="stat"><b>280</b><span>scanned rooms and multi-room houses (ARKitScenes, HM3D)</span></li>
+      <li class="stat"><b>3</b><span>HOI generators: CHOIS, HOIFHLI, InfBaGel</span></li>
+      <li class="stat"><b>20&nbsp;m</b><span>longest trajectory (37&nbsp;s)</span></li>
+    </ul>
+
+    <figure class="reveal">
+      <a class="figure-link" href="./static/images/benchmark.webp" target="_blank" rel="noopener" title="Open full-size figure">
+        <img src="./static/images/benchmark.webp" width="2400" height="644" loading="lazy"
+             alt="(a) A generated HOIFHLI motion in a scanned living room along walk and carry routes; an inset shows the arm clipping a wall. (b) The G1 executing it with HOI2ROI: pickup succeeds, the box ends 0.12 m from the goal, hit rate 10.8%.">
+      </a>
+      <figcaption>
+        <strong>(a)</strong> Even along a collision-free route, the generated motion clips the furniture (red
+        inset). <strong>(b)</strong> <span class="name">HOI2ROI</span> executes it on the G1, avoids the
+        collision and delivers the box 12&nbsp;cm from the goal. Metrics: pickup rate, delivery within 30 and
+        10&nbsp;cm, progress, tracking fidelity, and the share of frames in which a robot link penetrates
+        the scene by more than 1&nbsp;cm (Hit).
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ===================== 06 Results ===================== -->
+  <section class="sec wrap" id="results">
+    <header class="sec-head reveal">
+      <span class="kicker">06 · Results</span>
+      <h2>From 0% to 88.7% pickup success.</h2>
+      <p class="lede">
+        Baselines are either blind to the box or faithful to the flawed plan. <span class="name">HOI2ROI</span>
+        picks up the box most often, tracks the plan most closely, and collides least.
+      </p>
+    </header>
+
+    <figure class="card results-card reveal">
+      <div class="hbars">
+        <div class="hbar-chart" role="group" aria-labelledby="hb1">
+          <h3 id="hb1">Pickup, single rooms (%) <small>higher is better</small></h3>
+          <ol>
+            <li class="ours"><span class="m">HOI2ROI</span><span class="track"><i style="width:88.7%"></i></span><b>88.7</b></li>
+            <li><span class="m">OmniContact</span><span class="track"><i style="width:49.7%"></i></span><b>49.7</b></li>
+            <li><span class="m">SceneBot</span><span class="track"><i style="width:8.8%"></i></span><b>8.8</b></li>
+            <li><span class="m">ULTRA</span><span class="track"><i style="width:7.4%"></i></span><b>7.4</b></li>
+            <li><span class="m">ResMimic</span><span class="track"><i style="width:0.1%"></i></span><b>0.1</b></li>
+            <li><span class="m">OmniRetarget</span><span class="track"><i style="width:0%"></i></span><b>0.0</b></li>
+            <li><span class="m">SONIC</span><span class="track"><i style="width:0%"></i></span><b>0.0</b></li>
+          </ol>
+        </div>
+        <div class="hbar-chart" role="group" aria-labelledby="hb2">
+          <h3 id="hb2">Pickup, multi-room houses (%) <small>higher is better</small></h3>
+          <ol>
+            <li class="ours"><span class="m">HOI2ROI</span><span class="track"><i style="width:87.1%"></i></span><b>87.1</b></li>
+            <li><span class="m">OmniContact</span><span class="track"><i style="width:42.1%"></i></span><b>42.1</b></li>
+            <li><span class="m">SceneBot</span><span class="track"><i style="width:18.8%"></i></span><b>18.8</b></li>
+            <li><span class="m">ULTRA</span><span class="track"><i style="width:11.2%"></i></span><b>11.2</b></li>
+            <li><span class="m">ResMimic</span><span class="track"><i style="width:0%"></i></span><b>0.0</b></li>
+            <li><span class="m">OmniRetarget</span><span class="track"><i style="width:0%"></i></span><b>0.0</b></li>
+            <li><span class="m">SONIC</span><span class="track"><i style="width:0%"></i></span><b>0.0</b></li>
+          </ol>
+        </div>
+        <div class="hbar-chart lower" role="group" aria-labelledby="hb3">
+          <h3 id="hb3">Scene collisions, single rooms (Hit, %) <small>lower is better</small></h3>
+          <ol>
+            <li class="ours"><span class="m">HOI2ROI</span><span class="track"><i style="width:29.2%"></i></span><b>14.6</b></li>
+            <li><span class="m">OmniContact</span><span class="track"><i style="width:54.6%"></i></span><b>27.3</b></li>
+            <li><span class="m">SceneBot</span><span class="track"><i style="width:66.2%"></i></span><b>33.1</b></li>
+            <li><span class="m">ULTRA</span><span class="track"><i style="width:79.6%"></i></span><b>39.8</b></li>
+            <li><span class="m">ResMimic</span><span class="track"><i style="width:81%"></i></span><b>40.5</b></li>
+            <li><span class="m">OmniRetarget</span><span class="track"><i style="width:80.4%"></i></span><b>40.2</b></li>
+            <li><span class="m">SONIC</span><span class="track"><i style="width:56.8%"></i></span><b>28.4</b></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="table-scroll" role="region" aria-label="Full results table, scrolls sideways on small screens" tabindex="0">
+        <table class="res">
+          <caption class="sr-only">Results on HOI2ROI-Bench, single rooms and multi-room houses</caption>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2" class="corner">Method</th>
+              <th scope="colgroup" colspan="6">Single rooms</th>
+              <th scope="colgroup" colspan="6">Multi-room houses</th>
+            </tr>
+            <tr>
+              <th scope="col">Pick.&uarr;</th><th scope="col">&le;30&nbsp;cm&uarr;</th><th scope="col">&le;10&nbsp;cm&uarr;</th><th scope="col">Prog.&uarr;</th><th scope="col">Fid.&darr;</th><th scope="col">Hit&darr;</th>
+              <th scope="col" class="gs">Pick.&uarr;</th><th scope="col">&le;30&nbsp;cm&uarr;</th><th scope="col">&le;10&nbsp;cm&uarr;</th><th scope="col">Prog.&uarr;</th><th scope="col">Fid.&darr;</th><th scope="col">Hit&darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ref"><th scope="row">Generated plan</th><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.00</td><td>13.4</td><td class="gs">&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.00</td><td>5.1</td></tr>
+            <tr><th scope="row">SONIC</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.50</td><td>28.4</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.70</td><td>28.7</td></tr>
+            <tr><th scope="row">GRAIL<sup class="plain">&Dagger;</sup></th><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.50</td><td>31.1</td><td class="gs">&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>0.80</td><td>35.4</td></tr>
+            <tr><th scope="row">OmniRetarget</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>2.00</td><td>40.2</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.84</td><td>35.3</td></tr>
+            <tr><th scope="row">ResMimic</th><td>0.1</td><td>0.0</td><td>0.0</td><td>0.0</td><td>1.79</td><td>40.5</td><td class="gs">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>5.31</td><td>50.5</td></tr>
+            <tr><th scope="row">ULTRA</th><td>7.4</td><td>0.0</td><td>0.0</td><td>1.6</td><td>0.93</td><td>39.8</td><td class="gs">11.2</td><td>0.0</td><td>0.0</td><td>1.5</td><td>1.78</td><td>24.3</td></tr>
+            <tr><th scope="row">OmniContact</th><td>49.7</td><td>12.6</td><td>4.3</td><td>23.3</td><td>0.53</td><td>27.3</td><td class="gs">42.1</td><td>3.7</td><td>1.2</td><td>13.3</td><td>1.81</td><td>26.4</td></tr>
+            <tr><th scope="row">SceneBot</th><td>8.8</td><td>4.8</td><td>1.3</td><td>6.9</td><td>0.74</td><td>33.1</td><td class="gs">18.8</td><td>12.1</td><td>6.2</td><td>14.6</td><td>1.43</td><td>25.1</td></tr>
+            <tr class="ours"><th scope="row">HOI2ROI (ours)</th><td>88.7</td><td>81.5</td><td>41.2</td><td>83.5</td><td>0.12</td><td>14.6</td><td class="gs">87.1</td><td>69.6</td><td>34.2</td><td>77.2</td><td>0.18</td><td>6.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>
+        <strong>Table 1. Results on HOI2ROI-Bench.</strong> Pick.: pickup rate; &le;30&nbsp;cm / &le;10&nbsp;cm:
+        box delivered within the threshold of the goal; Prog.: normalized delivery progress; Fid.: distance
+        between the robot and the planned pelvis (m); Hit: share of frames with a robot link more than
+        1&nbsp;cm inside the scene. All but Fid. in %. <sup class="plain">&Dagger;</sup>GRAIL's released policy
+        drives three-finger hands, so only tracking metrics are reported.
+      </figcaption>
+    </figure>
+
+    <figure class="card media-card reveal">
+      <video class="autoplay" muted loop playsinline controls preload="metadata" width="1702" height="944"
+             poster="./static/images/posters/baselines_sim.jpg"
+             aria-label="Simulation, six panels in the same scanned living room: the generated plan, HOI2ROI, OmniContact, SceneBot, ULTRA and ResMimic. HOI2ROI carries the box along the plan; ULTRA and ResMimic fall.">
+        <source src="./static/videos/baselines_sim.mp4" type="video/mp4">
+      </video>
+      <figcaption>The same generated plan executed by each method in a scanned room. Inset plots mark frames in collision.</figcaption>
+    </figure>
+
+    <figure class="plain-fig reveal">
+      <a class="figure-link" href="./static/images/baselines.webp" target="_blank" rel="noopener" title="Open full-size figure">
+        <img src="./static/images/baselines.webp" width="2100" height="845" loading="lazy"
+             alt="Pickup afterimages and grasp close-ups for a CHOIS plan that puts a hand inside the box. HOI2ROI places its palms on the box faces; the baselines grasp the bottom edge, stay out of reach, lose balance, never grip the box, or hold it at the top until it slips.">
+      </a>
+      <figcaption>
+        <strong>A flawed plan: a hand inside the box (red circle).</strong> <span class="name">HOI2ROI</span>
+        presses its palms flat on the box faces. OmniContact grasps the bottom edge, SceneBot stays out of
+        reach, ULTRA loses balance, SONIC never grips the box, and SONIC fine-tuned without augmentation
+        holds it at the top until it slips out.
+      </figcaption>
+    </figure>
+
+    <h3 class="sub-h reveal">Every component is needed</h3>
+    <div class="ablate reveal">
+      <div class="card abl">
+        <span class="abl-k">Walking gate</span>
+        <p class="abl-n">51.1% <i>&rarr;</i> 88.7%</p>
+        <p>pickup, single rooms. Letting the fine-tuned SONIC also walk degrades its long-range locomotion and triples multi-room collisions.</p>
+      </div>
+      <div class="card abl">
+        <span class="abl-k">Flaw-aware augmentation</span>
+        <p class="abl-n">64.1% <i>&rarr;</i> 87.1%</p>
+        <p>pickup, multi-room houses. Without it, the policy cannot recover a grasp when the plan's hands float, penetrate, or miss the box.</p>
+      </div>
+      <div class="card abl">
+        <span class="abl-k">Latent steering</span>
+        <p class="abl-n">57.5% <i>&rarr;</i> 69.6%</p>
+        <p>delivered within 30&nbsp;cm, multi-room houses. Drift accumulates over long walks; avoidance also cuts collisions from 10.8% to 6.0%.</p>
+      </div>
+    </div>
+
+    <div class="pairs reveal">
+      <figure class="pair">
+        <div class="pair-imgs">
+          <img src="./static/images/steer_no.webp" width="1202" height="904" loading="lazy" alt="Unsteered SONIC drifts from the planned path and reaches the box late, missing the grasp.">
+          <img src="./static/images/steer_yes.webp" width="1202" height="906" loading="lazy" alt="With latent steering, HOI2ROI stays on the planned path and picks up the box cleanly.">
+        </div>
+        <figcaption><strong>Pace and position.</strong> Unsteered SONIC (left) drifts from the plan and misses the grasp; steering keeps <span class="name">HOI2ROI</span> (right) on it.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="pair-imgs">
+          <img src="./static/images/avoid_no.webp" width="1202" height="926" loading="lazy" alt="Unsteered SONIC clips furniture and a doorframe, shown in red.">
+          <img src="./static/images/avoid_yes.webp" width="1202" height="926" loading="lazy" alt="HOI2ROI is pushed sideways by token shifts, shown as yellow arrows, and keeps clearance.">
+        </div>
+        <figcaption><strong>Collision avoidance.</strong> Unsteered SONIC (left) clips furniture (red); token shifts (yellow arrows) keep <span class="name">HOI2ROI</span> (right) clear.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===================== 07 Real robot ===================== -->
+  <section class="sec wrap sec-gallery" id="real">
+      <header class="sec-head reveal">
+        <span class="kicker">07 · Real robot</span>
+        <h2>On a real Unitree G1, with onboard LiDAR only.</h2>
+        <p class="lede">
+          Each run is end to end: the room is scanned, a route is planned between two floor markers, HOIFHLI
+          generates the motion, and the robot executes it, localized by LiDAR in the reconstructed map.
+          Across 60 trials in two scenes, SONIC never picks up the box.
+        </p>
+      </header>
+
+      <ul class="stats reveal" aria-label="Real-robot results">
+        <li class="stat"><b>88.3%</b><span>pickup success, 53 of 60 trials (SONIC: 0%)</span></li>
+        <li class="stat"><b>17.8&nbsp;cm</b><span>mean box-to-goal delivery error</span></li>
+        <li class="stat"><b>0.097&nbsp;m</b><span>mean distance to the planned pelvis (SONIC: 0.201&nbsp;m)</span></li>
+        <li class="stat"><b>2</b><span>reconstructed indoor scenes, 5 start&ndash;goal pairs each</span></li>
+      </ul>
+
+      <div class="gal-thumbs reveal" role="tablist" aria-label="Real-robot videos">
+        <button class="gal-thumb" type="button" role="tab" aria-selected="true" aria-controls="gal-video"
+                data-src="./static/videos/real_success.mp4" data-poster="./static/images/posters/real_success.jpg"
+                data-title="Six tasks in two rooms: every box picked up and delivered.">
+          <img src="./static/images/posters/real_success.jpg" width="640" height="360" loading="lazy" alt="">
+          <span>Six tasks, two rooms</span>
+        </button>
+        <button class="gal-thumb" type="button" role="tab" aria-selected="false" aria-controls="gal-video"
+                data-src="./static/videos/real_multiroom.mp4" data-poster="./static/images/posters/real_multiroom.jpg"
+                data-title="Across rooms: the plan leads from the lab, through a corridor, into a second room.">
+          <img src="./static/images/posters/real_multiroom.jpg" width="640" height="360" loading="lazy" alt="">
+          <span>Across rooms</span>
+        </button>
+        <button class="gal-thumb" type="button" role="tab" aria-selected="false" aria-controls="gal-video"
+                data-src="./static/videos/real_narrow.mp4" data-poster="./static/images/posters/real_narrow.jpg"
+                data-title="A narrow corridor in a LiDAR-only map: the plan clips the walls; steering avoids them and corrects the drift.">
+          <img src="./static/images/posters/real_narrow.jpg" width="640" height="360" loading="lazy" alt="">
+          <span>Narrow corridor</span>
+        </button>
+        <button class="gal-thumb" type="button" role="tab" aria-selected="false" aria-controls="gal-video"
+                data-src="./static/videos/real_avoid.mp4" data-poster="./static/images/posters/real_avoid.jpg"
+                data-title="Boxes placed mid-run: the obstacles are detected online and the robot walks around them.">
+          <img src="./static/images/posters/real_avoid.jpg" width="640" height="360" loading="lazy" alt="">
+          <span>Obstacles mid-run</span>
+        </button>
+        <button class="gal-thumb" type="button" role="tab" aria-selected="false" aria-controls="gal-video"
+                data-src="./static/videos/real_objects.mp4" data-poster="./static/images/posters/real_objects.jpg"
+                data-title="Different boxes, sizes and weights.">
+          <img src="./static/images/posters/real_objects.jpg" width="640" height="360" loading="lazy" alt="">
+          <span>Different boxes</span>
+        </button>
+      </div>
+
+      <figure class="player reveal">
+        <div class="player-bar" aria-hidden="true">
+          <span class="player-dots"><i></i><i></i><i></i></span>
+          <span class="player-title">hoi2roi · unitree g1</span>
+          <span class="player-badge" id="gal-badge">Six tasks, two rooms</span>
+        </div>
+        <video id="gal-video" muted loop playsinline controls preload="metadata" width="1920" height="1080"
+               poster="./static/images/posters/real_success.jpg">
+          <source src="./static/videos/real_success.mp4" type="video/mp4">
+        </video>
+        <figcaption id="gal-caption">Six tasks in two rooms: every box picked up and delivered.</figcaption>
+      </figure>
+
+      <figure class="plain-fig reveal">
+        <a class="figure-link" href="./static/images/real_run.webp" target="_blank" rel="noopener" title="Open full-size figure">
+          <img src="./static/images/real_run.webp" width="1011" height="406" loading="lazy"
+               alt="(a) The generated motion along the planned walk and carry routes in the scanned room, with the executed path in magenta. (b) The real G1 at the same three stages: walking, lifting, and placing the box.">
+        </a>
+        <figcaption>
+          <strong>One real run.</strong> (a) The generated motion along the planned routes and the executed
+          path (magenta), aligned by LiDAR localization. (b) The G1 at the same three stages; the box ends
+          2&nbsp;cm from the goal.
+        </figcaption>
+      </figure>
+  </section>
+
+  <!-- ===================== 08 Cite ===================== -->
+  <section class="sec wrap" id="cite">
+    <header class="sec-head reveal">
+      <span class="kicker">08 · Citation</span>
+      <h2>Cite this work.</h2>
+    </header>
+    <div class="cite-card reveal">
+      <div class="cite-bar">
+        <span>hoi2roi.bib</span>
+        <button class="btn btn-sm" id="copy-bibtex" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span class="copy-label">Copy</span>
+        </button>
+      </div>
+      <pre><code id="bibtex-code">@misc{hoi2roi2026,
+  title  = {{HOI2ROI}: Toward Reliable Indoor Humanoid Loco-Manipulation from
+            Generated Human-Object Interaction},
+  author = {Anonymous},
+  year   = {2026},
+  note   = {Under review}
+}</code></pre>
+    </div>
+    <p class="cite-note">The full citation will be added when the paper is published.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 <span class="name">HOI2ROI</span> authors</span>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Full-size figure">
+  <img alt="">
+</dialog>
+
+</body>
+</html>
