@@ -26,12 +26,6 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 
-  // ---- Hero art: stop the SVG animation for reduced motion ----
-  if (reduceMotion) {
-    var art = document.querySelector('.hero-art svg');
-    if (art && art.pauseAnimations) art.pauseAnimations();
-  }
-
   // ---- Reveal on scroll ----
   var reveals = $$('.reveal');
   if (hasObserver && !reduceMotion) {
@@ -62,7 +56,7 @@
       });
     }, { threshold: 0.35 });
     clips.forEach(function (v) {
-      if (v.classList.contains('feature-media')) v.removeAttribute('controls');
+      if (v.classList.contains('feature-media') || v.closest('.hero-clip')) v.removeAttribute('controls');
       player.observe(v);
     });
   }

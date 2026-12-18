@@ -115,69 +115,24 @@
       </div>
     </div>
 
-    <!-- The task, drawn top-down as in the paper's figures: the robot walks the planned route (orange)
-         to the box, then carries it (green) to the goal; a purple push steers it around an obstacle. -->
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 520 360" role="presentation" focusable="false">
-        <defs>
-          <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.1" fill="#d9d4c8"/>
-          </pattern>
-          <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" fill="#5b4bf5"/>
-          </marker>
-        </defs>
-
-        <g class="art-shadow">
-          <rect class="art-room" x="10" y="14" width="500" height="312" rx="18"/>
-        </g>
-        <rect x="10" y="14" width="500" height="312" rx="18" fill="url(#dots)"/>
-
-        <!-- furniture -->
-        <rect class="art-obst" x="36" y="40" width="120" height="52" rx="8"/>
-        <rect class="art-obst" x="300" y="150" width="92" height="64" rx="8"/>
-        <rect class="art-obst" x="420" y="250" width="70" height="56" rx="8"/>
-        <text class="art-tag" x="46" y="70">table</text>
-        <text class="art-tag" x="312" y="187">sofa</text>
-
-        <!-- planned routes -->
-        <path class="art-route-base art-walk" d="M62 290 C120 290 140 220 210 214"/>
-        <path class="art-route-flow art-walk" d="M62 290 C120 290 140 220 210 214"/>
-        <path class="art-route-base art-carry" d="M226 206 C290 196 330 130 360 110 S430 74 456 66"/>
-        <path class="art-route-flow art-carry" d="M226 206 C290 196 330 130 360 110 S430 74 456 66"/>
-
-        <!-- start, box, goal -->
-        <circle class="art-start" cx="56" cy="290" r="8"/>
-        <text class="art-label" x="40" y="316">start</text>
-        <rect class="art-box" x="207" y="196" width="22" height="22" rx="3"/>
-        <text class="art-label" x="194" y="242">box</text>
-        <rect class="art-goal" x="440" y="48" width="34" height="34" rx="5"/>
-        <text class="art-label art-label-goal" x="436" y="102">goal</text>
-
-        <!-- steering push away from the sofa -->
-        <g class="art-steer">
-          <line x1="332" y1="128" x2="308" y2="106" stroke="#5b4bf5" stroke-width="3" stroke-linecap="round" marker-end="url(#arr)"/>
-          <text class="art-steer-label" x="198" y="96">latent steer &#916;z</text>
-        </g>
-
-        <!-- robot following the plan -->
-        <g class="art-robot">
-          <circle r="11" class="art-robot-halo"/>
-          <circle r="6.5" class="art-robot-dot"/>
-          <animateMotion dur="9s" repeatCount="indefinite" rotate="0"
-                         path="M62 290 C120 290 140 220 210 214 L226 206 C290 196 330 130 360 110 S430 74 456 66"
-                         keyPoints="0;0.42;0.46;1;1" keyTimes="0;0.4;0.5;0.9;1" calcMode="linear"/>
-        </g>
-
-        <!-- legend -->
-        <g class="art-legend">
-          <rect x="170" y="268" width="104" height="48" rx="8"/>
-          <line x1="182" y1="284" x2="202" y2="284" class="art-walk" stroke-width="3" stroke-linecap="round"/>
-          <text x="210" y="288">walk</text>
-          <line x1="182" y1="302" x2="202" y2="302" class="art-carry" stroke-width="3" stroke-linecap="round"/>
-          <text x="210" y="306">carry</text>
-        </g>
-      </svg>
+    <!-- The two test-time steering behaviours, in simulation: plan matching and obstacle avoidance. -->
+    <div class="hero-art">
+      <figure class="hero-clip">
+        <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="1280"
+               poster="./static/images/posters/plan_matching.jpg"
+               aria-label="Simulation, side by side. SONIC lags the plan and its tracking error grows past one meter; HOI2ROI stays on the plan and picks up the box.">
+          <source src="./static/videos/plan_matching.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="hero-clip-dot steer"></span>Online latent steering</figcaption>
+      </figure>
+      <figure class="hero-clip">
+        <video class="autoplay" muted loop playsinline controls preload="metadata" width="1920" height="798"
+               poster="./static/images/posters/avoidance_sim.jpg"
+               aria-label="Simulation, top-down, side by side. Without avoidance the robot clips the furniture; with online avoidance a sideways push keeps it clear.">
+          <source src="./static/videos/avoidance_sim.mp4" type="video/mp4">
+        </video>
+        <figcaption><span class="hero-clip-dot avoid"></span>Obstacle avoidance</figcaption>
+      </figure>
     </div>
   </div>
 </header>
